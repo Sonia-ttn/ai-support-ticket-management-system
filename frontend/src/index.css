@@ -1,0 +1,991 @@
+/* ==========================================================================
+   Support Ticket Management — Design System
+   Plain CSS (no framework). Presentation layer only.
+   Organized as: tokens -> base -> layout -> components -> states -> utilities
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+  /* Brand / semantic colors */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-primary-soft: #eff6ff;
+  --color-primary-ring: rgba(37, 99, 235, 0.35);
+
+  --color-success: #16a34a;
+  --color-success-soft: #dcfce7;
+  --color-success-text: #166534;
+
+  --color-warning: #ea580c;
+  --color-warning-soft: #ffedd5;
+  --color-warning-text: #9a3412;
+
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-danger-text: #991b1b;
+
+  --color-info: #0891b2;
+  --color-info-soft: #cffafe;
+  --color-info-text: #155e75;
+
+  /* Neutrals */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f9fafb;
+  --color-border: #e5e7eb;
+  --color-border-strong: #d1d5db;
+
+  --color-text: #111827;
+  --color-text-secondary: #4b5563;
+  --color-text-muted: #6b7280;
+  --color-text-faint: #9ca3af;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 2px 4px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 12px 28px rgba(16, 24, 40, 0.12), 0 4px 8px rgba(16, 24, 40, 0.05);
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+  --transition: 180ms ease;
+
+  --container-max: 1120px;
+  --header-height: 60px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base / reset
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. App layout: top nav + dashboard container
+   -------------------------------------------------------------------------- */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app__header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-6);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.app__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.app__brand::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--color-primary), #60a5fa);
+  box-shadow: var(--shadow-sm);
+}
+
+.app__brand:hover {
+  text-decoration: none;
+  color: var(--color-primary);
+}
+
+.app__main {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+  flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   4. Reusable card
+   -------------------------------------------------------------------------- */
+.card,
+.ticket-detail,
+.ticket-filters,
+.ticket-detail-page__edit,
+.ticket-detail-page__comments,
+.status-transition-control {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   5. Buttons
+   -------------------------------------------------------------------------- */
+button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
+  background-color: var(--color-primary);
+  color: #fff;
+  transition: background-color var(--transition-fast),
+    box-shadow var(--transition-fast), transform var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+button:hover {
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+button:active {
+  background-color: var(--color-primary-active);
+  transform: translateY(1px);
+}
+
+button:disabled {
+  background-color: var(--color-border-strong);
+  color: var(--color-surface);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  opacity: 0.85;
+}
+
+/* Secondary / ghost buttons (filters clear, status transitions) */
+.ticket-filters__clear,
+.status-transition-control__button {
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
+}
+
+.ticket-filters__clear:hover,
+.status-transition-control__button:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  border-color: var(--color-text-faint);
+  box-shadow: var(--shadow-xs);
+}
+
+.status-transition-control__button:active {
+  background-color: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Primary link-as-button (New ticket) */
+.ticket-list-page__new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast),
+    box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.ticket-list-page__new:hover {
+  background-color: var(--color-primary-hover);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.ticket-list-page__new:active {
+  transform: translateY(1px);
+}
+
+.ticket-list-page__new::before {
+  content: "+";
+  font-size: 1.05rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   6. Form controls
+   -------------------------------------------------------------------------- */
+input[type="text"],
+input[type="search"],
+textarea,
+select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  transition: border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2712%27%20height%3D%278%27%20viewBox%3D%270%200%2012%208%27%3E%3Cpath%20fill%3D%27%236b7280%27%20d%3D%27M6%208L0%200h12z%27%2F%3E%3C%2Fsvg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+  cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-faint);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-ring);
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+input[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   7. Ticket list page
+   -------------------------------------------------------------------------- */
+.ticket-list-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+/* Filter bar */
+.ticket-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.ticket-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1 1 180px;
+  min-width: 160px;
+}
+
+.ticket-filters__field > span {
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.ticket-filters__clear {
+  flex: 0 0 auto;
+  height: 42px;
+}
+
+/* Ticket table (styled as a modern data list) */
+.ticket-list {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.ticket-list thead th {
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-muted);
+  padding: 14px var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ticket-list-item {
+  transition: background-color var(--transition-fast);
+}
+
+.ticket-list-item:hover {
+  background-color: var(--color-primary-soft);
+}
+
+.ticket-list-item td {
+  padding: 14px var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: 0.92rem;
+  vertical-align: middle;
+}
+
+.ticket-list-item:last-child td {
+  border-bottom: none;
+}
+
+.ticket-list-item__id {
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  width: 64px;
+}
+
+.ticket-list-item__title {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.ticket-list-item__assignee {
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   8. Badges (priority + status) — value-based coloring via data attributes
+   -------------------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.9;
+}
+
+/* Priority */
+.badge--priority[data-value="Low"] {
+  background-color: var(--color-info-soft);
+  color: var(--color-info-text);
+}
+.badge--priority[data-value="Medium"] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-active);
+}
+.badge--priority[data-value="High"] {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-text);
+}
+.badge--priority[data-value="Critical"] {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+
+/* Status */
+.badge--status[data-value="Open"] {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-active);
+}
+.badge--status[data-value="In_Progress"] {
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-text);
+}
+.badge--status[data-value="Resolved"] {
+  background-color: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+.badge--status[data-value="Closed"] {
+  background-color: #e5e7eb;
+  color: #374151;
+}
+.badge--status[data-value="Cancelled"] {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+
+/* --------------------------------------------------------------------------
+   9. Ticket detail page
+   -------------------------------------------------------------------------- */
+.ticket-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ticket-detail {
+  padding: var(--space-8);
+}
+
+.ticket-detail__header {
+  margin-bottom: var(--space-4);
+}
+
+.ticket-detail__title {
+  font-size: 1.5rem;
+}
+
+.ticket-detail__description {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+  line-height: 1.65;
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  white-space: pre-wrap;
+}
+
+.ticket-detail__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-8);
+  margin: 0;
+}
+
+.ticket-detail__meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ticket-detail__meta-row dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.ticket-detail__meta-row dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* Status transition control */
+.status-transition-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+}
+
+.status-transition-control__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.status-transition-control__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.status-transition-control__message {
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* Assignee row on detail page */
+.ticket-detail-page__assignee {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-5) var(--space-6);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.ticket-detail-page__assignee label {
+  margin-right: var(--space-2);
+}
+
+.ticket-detail-page__assignee select {
+  max-width: 260px;
+}
+
+/* Edit ticket card */
+.ticket-detail-page__edit {
+  padding: var(--space-8);
+}
+
+.ticket-detail-page__edit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.ticket-detail-page__edit-header h2 {
+  margin-bottom: 0;
+}
+
+/* Secondary Edit / Cancel toggles use the ghost button treatment */
+.ticket-detail-page__edit-toggle,
+.ticket-detail-page__edit-cancel {
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-strong);
+}
+
+.ticket-detail-page__edit-toggle:hover,
+.ticket-detail-page__edit-cancel:hover {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  border-color: var(--color-text-faint);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Success confirmation after a ticket update */
+.ticket-detail-page__success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background-color: var(--color-success-soft);
+  color: var(--color-success-text);
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9rem;
+  font-weight: 600;
+  animation: fade-in 200ms ease;
+}
+
+.ticket-detail-page__success::before {
+  content: "✓";
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-success);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   10. Forms (create + edit shared) — TicketForm
+   -------------------------------------------------------------------------- */
+.create-ticket-page {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.create-ticket-page h1 {
+  margin-bottom: var(--space-6);
+}
+
+.create-ticket-page form,
+.ticket-detail-page__edit form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.create-ticket-page > form {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-8);
+}
+
+.ticket-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ticket-form__error {
+  color: var(--color-danger-text);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.create-ticket-page form button[type="submit"],
+.ticket-detail-page__edit form button[type="submit"] {
+  align-self: flex-start;
+  min-width: 120px;
+}
+
+/* --------------------------------------------------------------------------
+   11. Comments
+   -------------------------------------------------------------------------- */
+.ticket-detail-page__comments {
+  padding: var(--space-8);
+}
+
+.ticket-detail-page__comments h2 {
+  margin-bottom: var(--space-5);
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.comment-list__item {
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+}
+
+.comment-list__message {
+  color: var(--color-text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin-bottom: var(--space-3);
+}
+
+.comment-list__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.comment-list__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  color: var(--color-text-secondary);
+}
+
+.comment-list__author::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), #93c5fd);
+  display: inline-block;
+}
+
+.comment-list__timestamp {
+  color: var(--color-text-faint);
+}
+
+.comment-list__empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+/* Comment form */
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-6);
+}
+
+.comment-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.comment-form button[type="submit"] {
+  align-self: flex-start;
+}
+
+.comment-form__note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------
+   12. Alerts / error + loading states
+   -------------------------------------------------------------------------- */
+.ticket-list-page__error,
+.ticket-detail-page__error,
+.ticket-detail-page__comments-error,
+.ticket-form__server-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: var(--space-5);
+}
+
+.ticket-form__server-error {
+  margin-bottom: 0;
+}
+
+.ticket-list-page__error::before,
+.ticket-detail-page__error::before,
+.ticket-detail-page__comments-error::before,
+.ticket-form__server-error::before {
+  content: "!";
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-danger);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* Loading states */
+.ticket-list-page__loading,
+.ticket-detail-page__loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  padding: var(--space-8);
+  justify-content: center;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.ticket-list-page__loading::before,
+.ticket-detail-page__loading::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Empty state */
+.ticket-list__empty {
+  text-align: center;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-10) var(--space-6);
+  font-size: 0.95rem;
+}
+
+.ticket-list__empty::before {
+  content: "🎫";
+  display: block;
+  font-size: 2rem;
+  margin-bottom: var(--space-3);
+  opacity: 0.7;
+}
+
+/* --------------------------------------------------------------------------
+   13. Fade-in for routed content
+   -------------------------------------------------------------------------- */
+.ticket-list-page,
+.ticket-detail-page,
+.create-ticket-page {
+  animation: fade-in 220ms ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Tablet responsiveness
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .app__main {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .ticket-detail__meta {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-list-page__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
