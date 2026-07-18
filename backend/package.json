@@ -1,0 +1,22 @@
+{
+  "name": "support-ticket-management-backend",
+  "version": "1.0.0",
+  "description": "Node.js + Express REST API for the Support Ticket Management System (plain SQL via pg, PostgreSQL).",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "db:setup": "node src/db/setup.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "fast-check": "^3.19.0",
+    "vitest": "^2.0.5"
+  }
+}
