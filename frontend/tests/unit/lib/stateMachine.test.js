@@ -5,7 +5,7 @@ import {
   legalTargets,
   canTransition,
   isTerminal,
-} from './stateMachine.js';
+} from '../../../src/lib/stateMachine.js';
 
 describe('stateMachine (frontend mirror)', () => {
   it('mirrors the backend allowed-transitions map exactly', () => {

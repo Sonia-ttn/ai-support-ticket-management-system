@@ -2,20 +2,20 @@ import { describe, it, expect } from 'vitest';
 import reducer, {
   setStatusFilter,
   setPriorityFilter,
-  setSearch,
-  setSelectedTicket,
+  setSearchTerm,
+  setSelectedTicketId,
   clearFilters,
   selectStatusFilter,
   selectPriorityFilter,
-  selectSearch,
+  selectSearchTerm,
   selectSelectedTicketId,
-  selectTicketQueryArgs,
-} from './uiSlice';
+  selectFilters,
+} from '../../../src/features/ui/uiSlice.js';
 
 const initialState = {
   statusFilter: '',
   priorityFilter: '',
-  search: '',
+  searchTerm: '',
   selectedTicketId: null,
 };
 
@@ -34,34 +34,34 @@ describe('uiSlice reducer', () => {
     expect(next.priorityFilter).toBe('High');
   });
 
-  it('setSearch sets the search term', () => {
-    const next = reducer(initialState, setSearch('login bug'));
-    expect(next.search).toBe('login bug');
+  it('setSearchTerm sets the search term', () => {
+    const next = reducer(initialState, setSearchTerm('login bug'));
+    expect(next.searchTerm).toBe('login bug');
   });
 
-  it('setSelectedTicket sets the selected ticket id', () => {
-    const next = reducer(initialState, setSelectedTicket(12));
+  it('setSelectedTicketId sets the selected ticket id', () => {
+    const next = reducer(initialState, setSelectedTicketId(12));
     expect(next.selectedTicketId).toBe(12);
   });
 
-  it('setSelectedTicket can clear the selection with null', () => {
+  it('setSelectedTicketId can clear the selection with null', () => {
     const populated = { ...initialState, selectedTicketId: 12 };
-    const next = reducer(populated, setSelectedTicket(null));
+    const next = reducer(populated, setSelectedTicketId(null));
     expect(next.selectedTicketId).toBeNull();
   });
 
-  it('clearFilters resets status/priority/search but keeps selection', () => {
+  it('clearFilters resets status/priority/search but keeps the selection', () => {
     const populated = {
       statusFilter: 'Open',
       priorityFilter: 'High',
-      search: 'crash',
+      searchTerm: 'crash',
       selectedTicketId: 5,
     };
     const next = reducer(populated, clearFilters());
     expect(next).toEqual({
       statusFilter: '',
       priorityFilter: '',
-      search: '',
+      searchTerm: '',
       selectedTicketId: 5,
     });
   });
@@ -72,7 +72,7 @@ describe('uiSlice selectors', () => {
     ui: {
       statusFilter: 'In_Progress',
       priorityFilter: 'Critical',
-      search: 'timeout',
+      searchTerm: 'timeout',
       selectedTicketId: 7,
     },
   };
@@ -85,19 +85,30 @@ describe('uiSlice selectors', () => {
     expect(selectPriorityFilter(state)).toBe('Critical');
   });
 
-  it('selectSearch reads the search term', () => {
-    expect(selectSearch(state)).toBe('timeout');
+  it('selectSearchTerm reads the search term', () => {
+    expect(selectSearchTerm(state)).toBe('timeout');
   });
 
   it('selectSelectedTicketId reads the selected ticket id', () => {
     expect(selectSelectedTicketId(state)).toBe(7);
   });
 
-  it('selectTicketQueryArgs maps filters/search to { status, priority, q }', () => {
-    expect(selectTicketQueryArgs(state)).toEqual({
+  it('selectFilters maps statusFilter/priorityFilter/searchTerm to { status, priority, q }', () => {
+    expect(selectFilters(state)).toEqual({
       status: 'In_Progress',
       priority: 'Critical',
       q: 'timeout',
+    });
+  });
+
+  it('selectFilters omits empty filter values (maps them to undefined)', () => {
+    const emptyState = {
+      ui: { statusFilter: '', priorityFilter: '', searchTerm: '', selectedTicketId: null },
+    };
+    expect(selectFilters(emptyState)).toEqual({
+      status: undefined,
+      priority: undefined,
+      q: undefined,
     });
   });
 });
