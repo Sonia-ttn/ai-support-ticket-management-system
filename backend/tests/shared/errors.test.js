@@ -1,7 +1,8 @@
 'use strict';
 
-const { describe, it, expect } = require('vitest');
-const { ValidationError, NotFoundError, ConflictError } = require('./errors');
+import { describe, it, expect } from 'vitest';
+
+const { ValidationError, NotFoundError, ConflictError } = require('../../src/shared/errors');
 
 describe('typed error classes', () => {
   const cases = [
