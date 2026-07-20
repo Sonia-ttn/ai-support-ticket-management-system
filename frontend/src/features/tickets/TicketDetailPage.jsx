@@ -13,6 +13,7 @@ import {
   updateTicket,
   assignTicket,
   transitionStatus,
+  clearCurrent,
   selectCurrentTicket,
   selectTicketsLoading,
   selectTicketsError,
@@ -51,6 +52,11 @@ export default function TicketDetailPage() {
   const comments = useSelector((state) => selectCommentsByTicket(state, ticketId));
   const commentsError = useSelector(selectCommentsError);
 
+  // Only treat the loaded ticket as "this page's ticket" when its id matches the
+  // route param. This prevents a briefly-stale ticket (from a prior view) from
+  // rendering before the current fetch resolves (BUG 1).
+  const currentTicket = ticket && ticket.id === ticketId ? ticket : null;
+
   // Presentation-only UI state for the edit flow (no business logic changes).
   //   isEditing   — whether the edit form is open
   //   isSaving    — whether an update request is currently in flight
@@ -62,13 +68,19 @@ export default function TicketDetailPage() {
   const [saveError, setSaveError] = useState(null);
   const [editSuccess, setEditSuccess] = useState(false);
 
-  // Load the ticket and its comments on mount / when the id changes.
+  // Load the ticket and its comments on mount / when the id changes. Clear the
+  // previous ticket first so no stale data from a previously-opened ticket is
+  // shown while the new one loads (BUG 1). Also reset the local edit UI state.
   useEffect(() => {
+    dispatch(clearCurrent());
+    setIsEditing(false);
+    setSaveError(null);
+    setEditSuccess(false);
     dispatch(fetchTicketById(ticketId));
     dispatch(fetchComments(ticketId));
   }, [dispatch, ticketId]);
 
-  const isClosed = ticket?.status === 'Closed';
+  const isClosed = currentTicket?.status === 'Closed';
 
   const openEdit = () => {
     setSaveError(null);
@@ -90,7 +102,7 @@ export default function TicketDetailPage() {
         updateTicket({ id: ticketId, changes: { title, description, priority } }),
       ).unwrap();
       // Success: refresh details, exit edit mode, and show a confirmation.
-      await dispatch(fetchTicketById(ticketId));
+      dispatch(fetchTicketById(ticketId));
       setIsEditing(false);
       setEditSuccess(true);
     } catch (err) {
@@ -129,11 +141,11 @@ export default function TicketDetailPage() {
     }
   };
 
-  if (!ticket && loading) {
+  if (!currentTicket && loading) {
     return <p className="ticket-detail-page__loading">Loading ticket…</p>;
   }
 
-  if (!ticket) {
+  if (!currentTicket) {
     return (
       <section className="ticket-detail-page">
         {ticketError ? (
@@ -155,17 +167,17 @@ export default function TicketDetailPage() {
         </p>
       ) : null}
 
-      <TicketDetail ticket={ticket} />
+      <TicketDetail ticket={currentTicket} />
 
       <StatusTransitionControl
-        currentStatus={ticket.status}
+        currentStatus={currentTicket.status}
         onTransition={handleTransition}
       />
 
       <div className="ticket-detail-page__assignee">
         <label htmlFor="ticket-assignee">Assignee</label>
         <AssigneeSelect
-          value={ticket.assignedTo ?? null}
+          value={currentTicket.assignedTo ?? null}
           onChange={handleAssign}
         />
       </div>
@@ -202,11 +214,12 @@ export default function TicketDetailPage() {
 
           {isEditing ? (
             <TicketForm
+              key={currentTicket.id}
               initialValues={{
-                title: ticket.title,
-                description: ticket.description,
-                priority: ticket.priority,
-                assignedTo: ticket.assignedTo ?? null,
+                title: currentTicket.title,
+                description: currentTicket.description,
+                priority: currentTicket.priority,
+                assignedTo: currentTicket.assignedTo ?? null,
               }}
               onSubmit={handleEdit}
               submitLabel={isSaving ? 'Saving…' : 'Save'}

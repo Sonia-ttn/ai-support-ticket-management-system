@@ -129,7 +129,18 @@ function upsertTicket(state, ticket) {
 const ticketSlice = createSlice({
   name: 'tickets',
   initialState,
-  reducers: {},
+  reducers: {
+    // Clear the currently-viewed ticket so a detail view never shows stale data
+    // from a previously-opened ticket while the new one is loading (BUG 1).
+    clearCurrent(state) {
+      state.current = null;
+    },
+    // Clear the shared error so stale errors don't appear on unrelated pages
+    // after navigation (BUG 3). Genuine errors are set again by rejected thunks.
+    clearError(state) {
+      state.error = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       // fetchTickets — replace the list ------------------------------------
@@ -212,6 +223,8 @@ const ticketSlice = createSlice({
       });
   },
 });
+
+export const { clearCurrent, clearError } = ticketSlice.actions;
 
 // Selectors — assume the slice is mounted under `state.tickets`.
 export const selectTickets = (state) => state.tickets.items;

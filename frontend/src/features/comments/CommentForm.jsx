@@ -28,15 +28,27 @@ import { useState } from 'react';
  */
 export default function CommentForm({ onSubmit, disabled = false }) {
   const [message, setMessage] = useState('');
+  // Tracks whether a submit is currently in flight so we can disable the
+  // control and prevent duplicate submissions (BUG 2).
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEmpty = message.trim().length === 0;
-  const canSubmit = !disabled && !isEmpty;
+  const canSubmit = !disabled && !isEmpty && !isSubmitting;
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!canSubmit) return;
-    onSubmit(message.trim());
-    setMessage('');
+    const trimmed = message.trim();
+    setIsSubmitting(true);
+    try {
+      // onSubmit may return a promise (the parent dispatches an async thunk);
+      // await it so the button stays disabled until the request settles.
+      await onSubmit(trimmed);
+      // Clear the input only after a successful submit.
+      setMessage('');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -53,13 +65,13 @@ export default function CommentForm({ onSubmit, disabled = false }) {
           id="comment-message"
           name="message"
           value={message}
-          disabled={disabled}
+          disabled={disabled || isSubmitting}
           onChange={(e) => setMessage(e.target.value)}
         />
       </div>
 
       <button type="submit" disabled={!canSubmit}>
-        Add comment
+        {isSubmitting ? 'Posting…' : 'Add comment'}
       </button>
     </form>
   );

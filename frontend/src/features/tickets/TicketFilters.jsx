@@ -81,7 +81,7 @@ export default function TicketFilters() {
         <input
           type="text"
           value={searchTerm}
-          placeholder="Search title or description"
+          placeholder="Search tickets"
           onChange={(e) => dispatch(setSearchTerm(e.target.value))}
         />
       </label>

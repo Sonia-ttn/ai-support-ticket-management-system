@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 import TicketForm from './TicketForm.jsx';
 import AssigneeSelect from './AssigneeSelect.jsx';
-import { createTicket, selectTicketsError } from './ticketSlice.js';
+import { createTicket, clearError, selectTicketsError } from './ticketSlice.js';
 
 // ---------------------------------------------------------------------------
 // CreateTicketPage — form to create a new ticket (R1.1, R5.1)
@@ -23,8 +23,19 @@ export default function CreateTicketPage() {
 
   // Assignee is optional at creation time; null means "Unassigned".
   const [assignedTo, setAssignedTo] = useState(null);
+  // Tracks whether a create request is currently in flight (BUG 2).
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Clear any stale ticket error left in Redux state from a previous flow so it
+  // does not appear on this page when it first mounts (BUG 3).
+  useEffect(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   const handleSubmit = async (values) => {
+    // Guard against duplicate submissions while a request is in flight (BUG 2).
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     try {
       const created = await dispatch(
         createTicket({ ...values, assignedTo }),
@@ -33,7 +44,8 @@ export default function CreateTicketPage() {
       navigate(`/tickets/${created.id}`);
     } catch {
       // The rejected thunk stores the error in the slice; selectTicketsError
-      // surfaces it via `serverError`. Nothing else to do here.
+      // surfaces it via `serverError`. Re-enable the form so the user can retry.
+      setIsSubmitting(false);
     }
   };
 
@@ -42,7 +54,8 @@ export default function CreateTicketPage() {
       <h1>Create ticket</h1>
       <TicketForm
         onSubmit={handleSubmit}
-        submitLabel="Create"
+        submitLabel={isSubmitting ? 'Creating…' : 'Create'}
+        disabled={isSubmitting}
         serverError={serverError}
         assigneeControl={
           <>

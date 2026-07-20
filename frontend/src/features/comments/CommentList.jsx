@@ -42,6 +42,16 @@ function formatTimestamp(value) {
  */
 export default function CommentList({ comments }) {
   const items = comments ?? [];
+  // Build an id -> displayName lookup from the already-loaded users slice so
+  // comment authors show names instead of numeric ids (BUG 4). No extra API
+  // call is made here; the users are loaded elsewhere (e.g. AssigneeSelect,
+  // the list page). Missing users degrade gracefully to "User #<id>".
+  const users = useSelector(selectUsers);
+  const authorName = (userId) => {
+    if (userId == null) return 'Unknown';
+    const user = users.find((u) => u.id === userId);
+    return user ? user.displayName : `User #${userId}`;
+  };
 
   if (items.length === 0) {
     return (
@@ -58,7 +68,7 @@ export default function CommentList({ comments }) {
         <li key={comment.id} className="comment-list__item">
           <p className="comment-list__message">{comment.message}</p>
           <div className="comment-list__meta">
-            <span className="comment-list__author">{comment.createdBy}</span>
+            <span className="comment-list__author">{authorName(comment.createdBy)}</span>
             <time className="comment-list__timestamp" dateTime={String(comment.createdAt)}>
               {formatTimestamp(comment.createdAt)}
             </time>
